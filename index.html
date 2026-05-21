@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tropical Rainforest — Ecology Project</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   DESIGN TOKENS — edit colors here
+   ============================================================ */
+:root {
+  --bg:          #071c0f;
+  --bg2:         #0d2b18;
+  --panel:       rgba(20, 60, 35, 0.55);
+  --border:      rgba(80, 190, 110, 0.22);
+  --green:       #3dba6a;
+  --green-light: #6ee89a;
+  --gold:        #e8b84b;
+  --sky:         #5bc8f5;
+  --red:         #e05555;
+  --cream:       #f2ede4;
+  --muted:       rgba(242,237,228,0.60);
+  --font-display:'Playfair Display', Georgia, serif;
+  --font-body:   'DM Sans', sans-serif;
+  --font-hand:   'Caveat', cursive;
+  --radius:      14px;
+  --shadow:      0 8px 32px rgba(0,0,0,0.4);
+}
+
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--cream);
+  font-family: var(--font-body);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+h1,h2,h3 { font-family: var(--font-display); }
+a { color: inherit; text-decoration: none; }
+ul { list-style: none; }
+strong { color: var(--green-light); }
+em { font-style: italic; }
+
+/* ============================================================
+   SIDEBAR NAV
+   ============================================================ */
+.sidebar {
+  position: fixed; left: 0; top: 0; bottom: 0;
+  width: 220px;
+  background: rgba(7,28,15,0.97);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  padding: 0;
+  z-index: 200;
+  backdrop-filter: blur(12px);
+  transition: transform 0.3s ease;
+}
+.sidebar-header {
+  padding: 1.6rem 1.4rem 1.2rem;
+  border-bottom: 1px solid var(--border);
+}
+.sidebar-title {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.15rem;
+  color: var(--gold);
+  line-height: 1.3;
+}
+.sidebar-sub {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--green);
+  margin-top: 4px;
+}
+.nav-list { flex: 1; overflow-y: auto; padding: 0.8rem 0; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 0.7rem 1.4rem;
+  font-size: 0.84rem;
+  color: var(--muted);
+  cursor: pointer;
+  border-left: 3px solid transparent;
+  transition: all 0.18s;
+  user-select: none;
+}
+.nav-item:hover { color: var(--cream); background: rgba(61,186,106,0.08); }
+.nav-item.active {
+  color: var(--green-light);
+  border-left-color: var(--green);
+  background: rgba(61,186,106,0.12);
+  font-weight: 600;
+}
+.nav-icon { font-size: 1rem; width: 20px; text-align: center; flex-shrink: 0; }
+.sidebar-footer {
+  padding: 1rem 1.4rem;
+  border-top: 1px solid var(--border);
+  font-family: var(--font-hand);
+  font-size: 0.88rem;
+  color: rgba(242,237,228,0.3);
+}
+
+/* mobile toggle */
+.menu-toggle {
+  display: none;
+  position: fixed; top: 12px; left: 12px; z-index: 300;
+  background: var(--bg2); border: 1px solid var(--border);
+  color: var(--green-light); border-radius: 8px;
+  padding: 8px 11px; font-size: 1.1rem; cursor: pointer;
+}
+@media(max-width:720px){
+  .menu-toggle { display: block; }
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .main { margin-left: 0 !important; }
+}
+
+/* ============================================================
+   MAIN CONTENT
+   ============================================================ */
+.main {
+  margin-left: 220px;
+  min-height: 100vh;
+}
+
+/* ============================================================
+   PAGES (tab-style switching)
+   ============================================================ */
+.page { display: none; animation: pageIn 0.35s ease; }
+.page.active { display: block; }
+@keyframes pageIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================================
+   PAGE HERO BANNERS
+   ============================================================ */
+.page-hero {
+  padding: 4rem 3rem 2.5rem;
+  background: linear-gradient(135deg, var(--bg2) 0%, var(--bg) 100%);
+  border-bottom: 1px solid var(--border);
+  position: relative; overflow: hidden;
+}
+.page-hero::before {
+  content: attr(data-emoji);
+  position: absolute; right: 2rem; top: 50%; transform: translateY(-50%);
+  font-size: 7rem; opacity: 0.08; pointer-events: none;
+  line-height: 1;
+}
+.page-label {
+  font-size: 0.68rem; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--green); font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+.page-title {
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  font-weight: 900; line-height: 1.1;
+  color: var(--cream);
+}
+.page-title span { color: var(--green-light); font-style: italic; }
+.page-desc {
+  margin-top: 0.7rem; max-width: 540px;
+  font-size: 0.92rem; line-height: 1.65; color: var(--muted);
+}
+
+/* ============================================================
+   CONTENT WRAPPER
+   ============================================================ */
+.content { padding: 2.5rem 3rem; }
+@media(max-width:640px){ .content { padding: 1.5rem 1.2rem; } }
+
+/* ============================================================
+   REUSABLE COMPONENTS
+   ============================================================ */
+
+/* --- Cards --- */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px,1fr)); gap: 1.2rem; margin-top: 1.5rem; }
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.6rem;
+  transition: transform .22s, box-shadow .22s, border-color .22s;
+}
+.card:hover { transform: translateY(-4px); box-shadow: var(--shadow); border-color: rgba(110,232,154,0.4); }
+.card-emoji { font-size: 1.8rem; margin-bottom: 0.7rem; }
+.card h3 { font-size: 1.05rem; color: var(--gold); margin-bottom: 0.5rem; }
+.card p { font-size: 0.88rem; line-height: 1.7; color: var(--muted); }
+.tag {
+  display: inline-block; margin-top: 0.7rem;
+  font-size: 0.66rem; letter-spacing: 0.1em; text-transform: uppercase;
+  background: rgba(61,186,106,0.14); color: var(--green-light);
+  border: 1px solid rgba(61,186,106,0.3); border-radius: 999px;
+  padding: 2px 10px;
+}
+.tag.gold { background: rgba(232,184,75,0.12); color: var(--gold); border-color: rgba(232,184,75,0.3); }
+.tag.red  { background: rgba(224,85,85,0.12);  color: var(--red);  border-color: rgba(224,85,85,0.3); }
+
+/* --- Section heading inside content --- */
+.sec-heading {
+  font-size: 1.25rem; color: var(--gold);
+  margin: 2rem 0 0.9rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--border);
+}
+.sec-heading:first-child { margin-top: 0; }
+
+/* --- Info box --- */
+.info-box {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem 1.8rem;
+  margin-top: 1.2rem;
+}
+.info-box p { font-size: 0.9rem; line-height: 1.75; color: var(--muted); }
+.info-box ul { margin-top: 0.7rem; padding-left: 1.2rem; list-style: disc; }
+.info-box ul li { font-size: 0.88rem; line-height: 1.85; color: var(--muted); }
+
+/* --- Highlight (gold border) --- */
+.highlight {
+  background: linear-gradient(135deg, rgba(232,184,75,0.08), rgba(61,186,106,0.10));
+  border: 1px solid rgba(232,184,75,0.28);
+  border-radius: var(--radius);
+  padding: 1.5rem 1.8rem;
+  margin-top: 1.2rem;
+}
+.highlight h3 { font-size: 1.05rem; color: var(--gold); margin-bottom: 0.5rem; }
+.highlight p  { font-size: 0.9rem; line-height: 1.75; color: var(--muted); }
+
+/* --- Danger box --- */
+.danger-box {
+  background: rgba(224,85,85,0.07);
+  border: 1px solid rgba(224,85,85,0.32);
+  border-radius: var(--radius);
+  padding: 1.5rem 1.8rem;
+  margin-top: 1.2rem;
+}
+.danger-box h3 { font-size: 1.05rem; color: var(--red); margin-bottom: 0.5rem; }
+.danger-box p  { font-size: 0.9rem; line-height: 1.75; color: var(--muted); }
+.danger-box ul { margin-top: 0.7rem; padding-left: 1.2rem; list-style: disc; }
+.danger-box ul li { font-size: 0.88rem; line-height: 1.85; color: var(--muted); }
+
+/* --- Two columns --- */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+@media(max-width:620px){ .two-col { grid-template-columns: 1fr; } }
+
+/* --- Climate rows --- */
+.clim-table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; }
+.clim-table th { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--green); padding: 0.4rem 0.8rem; text-align: left; border-bottom: 1px solid var(--border); }
+.clim-table td { padding: 0.55rem 0.8rem; font-size: 0.88rem; color: var(--muted); border-bottom: 1px solid rgba(80,190,110,0.08); }
+.clim-table td:last-child { color: var(--cream); font-weight: 500; }
+
+/* --- Climatograph --- */
+.climo-row { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; }
+.climo-label { width: 28px; text-align: right; font-size: 0.72rem; color: var(--muted); }
+.bar-wrap { flex: 1; background: rgba(255,255,255,0.06); border-radius: 3px; height: 13px; overflow: hidden; }
+.bar { height: 100%; border-radius: 3px; }
+.bar-rain { background: linear-gradient(90deg, var(--sky), #93d9f8); }
+.bar-temp { background: linear-gradient(90deg, var(--gold), #f8b84a); }
+.climo-val { width: 38px; font-size: 0.7rem; color: var(--muted); }
+.climo-legend { display: flex; gap: 1.5rem; margin-bottom: 0.8rem; font-size: 0.73rem; color: var(--muted); }
+.climo-legend span { display: flex; align-items: center; gap: 5px; }
+.dot { width: 10px; height: 10px; border-radius: 2px; }
+
+/* --- Food web SVG wrap --- */
+.svg-wrap {
+  background: rgba(7,20,12,0.7);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  margin-top: 1.2rem;
+  overflow: auto;
+}
+.svg-wrap svg { display: block; margin: auto; }
+
+/* --- Energy pyramid --- */
+.pyr-wrap {
+  background: rgba(7,20,12,0.7);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 2rem;
+  margin-top: 1.2rem;
+  text-align: center;
+}
+.pyr-level {
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 5px; border-radius: 6px;
+  padding: 0.55rem 1rem; font-size: 0.82rem; line-height: 1.4;
+  transition: filter .2s;
+}
+.pyr-level:hover { filter: brightness(1.25); }
+.pyr-note { font-size: 0.78rem; color: var(--muted); margin-top: 1rem; }
+
+/* --- Cycle SVG wrap --- */
+.cycle-wrap {
+  background: rgba(7,20,12,0.6);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem; margin-top: 1rem; overflow: auto;
+}
+
+/* --- Sources --- */
+.source-list { margin-top: 1rem; }
+.source-item {
+  display: flex; gap: 1rem; align-items: flex-start;
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1rem 1.2rem;
+  margin-bottom: 0.7rem; font-size: 0.88rem; color: var(--muted);
+  transition: border-color .2s;
+}
+.source-item:hover { border-color: rgba(110,232,154,0.4); }
+.source-num {
+  font-family: var(--font-display); font-size: 1.4rem;
+  color: var(--green); opacity: 0.6; flex-shrink: 0; line-height: 1;
+}
+
+/* ============================================================
+   HOME PAGE SPECIFIC
+   ============================================================ */
+.home-hero {
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  justify-content: center; align-items: center;
+  text-align: center;
+  padding: 6rem 2rem;
+  background:
+    radial-gradient(ellipse at 15% 85%, rgba(61,186,106,0.25) 0%, transparent 55%),
+    radial-gradient(ellipse at 85% 15%, rgba(7,28,15,0.9) 0%, transparent 60%),
+    linear-gradient(160deg, #071c0f 0%, #0d2b18 50%, #0a2014 100%);
+  position: relative; overflow: hidden;
+}
+.home-hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background-image: radial-gradient(circle, rgba(61,186,106,0.08) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+}
+.home-tag {
+  font-size: 0.7rem; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--green-light); font-weight: 600;
+  background: rgba(61,186,106,0.10); border: 1px solid rgba(61,186,106,0.28);
+  padding: 5px 18px; border-radius: 999px; margin-bottom: 1.5rem;
+}
+.home-title {
+  font-size: clamp(3rem, 9vw, 7rem); font-weight: 900; line-height: 1.0;
+}
+.home-title .accent { color: var(--green-light); font-style: italic; display: block; }
+.home-sub {
+  max-width: 520px; margin: 1.4rem auto 0;
+  font-size: 1rem; line-height: 1.7; color: var(--muted);
+}
+.home-stats {
+  display: flex; gap: 2.5rem; margin-top: 3rem; flex-wrap: wrap; justify-content: center;
+}
+.stat .num { font-family: var(--font-display); font-size: 2rem; color: var(--gold); font-weight: 700; }
+.stat .lbl { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); margin-top: 2px; }
+.home-cta {
+  margin-top: 2.5rem;
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(61,186,106,0.18); border: 1px solid rgba(61,186,106,0.4);
+  color: var(--green-light); padding: 0.7rem 1.6rem; border-radius: 999px;
+  font-size: 0.85rem; font-weight: 600; cursor: pointer;
+  transition: background .2s, transform .2s;
+}
+.home-cta:hover { background: rgba(61,186,106,0.28); transform: translateY(-2px); }
+
+/* ============================================================
+   DIVIDER
+   ============================================================ */
+.divider {
+  border: none; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border), transparent);
+  margin: 2rem 0;
+}
+</style>
+</head>
+<body>
+
+<!-- MOBILE TOGGLE -->
+<button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+
+<!-- ============================================================
+     SIDEBAR
+     ============================================================ -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-title">🌿 Into the Canopy</div>
+    <div class="sidebar-sub">Tropical Rainforest · Bio Ecology</div>
+  </div>
+  <ul class="nav-list">
+    <li class="nav-item active" onclick="showPage('home',this)"><span class="nav-icon">🏠</span> Home</li>
+    <li class="nav-item" onclick="showPage('climate',this)"><span class="nav-icon">🌡️</span> Climate</li>
+    <li class="nav-item" onclick="showPage('relationships',this)"><span class="nav-icon">🔗</span> Competition &amp; Relationships</li>
+    <li class="nav-item" onclick="showPage('species',this)"><span class="nav-icon">🐆</span> Endangered &amp; Keystone</li>
+    <li class="nav-item" onclick="showPage('limiting',this)"><span class="nav-icon">📉</span> Limiting Factors</li>
+    <li class="nav-item" onclick="showPage('adaptations',this)"><span class="nav-icon">🦋</span> Adaptations</li>
+    <li class="nav-item" onclick="showPage('foodweb',this)"><span class="nav-icon">🕸️</span> Food Web</li>
+    <li class="nav-item" onclick="showPage('pyramid',this)"><span class="nav-icon">🔺</span> Energy Pyramid</li>
+    <li class="nav-item" onclick="showPage('cycles',this)"><span class="nav-icon">♻️</span> Cycles of Matter</li>
+    <li class="nav-item" onclick="showPage('impact',this)"><span class="nav-icon">⚠️</span> Human Impact</li>
+    <li class="nav-item" onclick="showPage('sources',this)"><span class="nav-icon">📚</span> Sources</li>
+  </ul>
+  <div class="sidebar-footer">Biology · 2026</div>
+</nav>
+
+<!-- ============================================================
+     MAIN
+     ============================================================ -->
+<main class="main">
+
+  <!-- ══ HOME ══ -->
+  <div class="page active" id="page-home">
+    <div class="home-hero">
+      <div class="home-tag">Biology Ecology Project · 2026</div>
+      <h1 class="home-title">
+        Tropical
+        <span class="accent">Rainforest</span>
+      </h1>
+      <p class="home-sub">A deep dive into Earth's most biodiverse biome — covering climate, species, ecology, food webs, biogeochemical cycles, and the threats it faces today.</p>
+      <div class="home-stats">
+        <div class="stat"><div class="num">50%</div><div class="lbl">of Earth's species</div></div>
+        <div class="stat"><div class="num">2.5M</div><div class="lbl">insect species</div></div>
+        <div class="stat"><div class="num">200+"</div><div class="lbl">rain per year</div></div>
+        <div class="stat"><div class="num">77–88°F</div><div class="lbl">avg temperature</div></div>
+      </div>
+      <div class="home-cta" onclick="showPage('climate', document.querySelector('.nav-item:nth-child(2)'))">
+        Start Exploring →
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ CLIMATE ══ -->
+  <div class="page" id="page-climate">
+    <div class="page-hero" data-emoji="🌡️">
+      <div class="page-label">Section 01</div>
+      <h1 class="page-title">Summer &amp; Winter <span>Climate</span></h1>
+      <p class="page-desc">Seasonal climate data for the Amazon Basin rainforest, including temperature, rainfall, humidity, sunlight hours, and river water temperatures.</p>
+    </div>
+    <div class="content">
+
+      <h3 class="sec-heading">☀️ Summer — Wet Season (Dec–May)</h3>
+      <!-- ✏️ EDIT: Change the temperature, rainfall, humidity values below -->
+      <div class="two-col">
+        <div class="info-box">
+          <table class="clim-table">
+            <tr><th>Measurement</th><th>Value</th></tr>
+            <tr><td>Temperature Range</td><td>77–88°F (25–31°C)</td></tr>
+            <tr><td>Monthly Rainfall</td><td>~12–20 inches</td></tr>
+            <tr><td>Humidity</td><td>77–88%</td></tr>
+            <tr><td>Sunlight Hours / Day</td><td>~12 hours</td></tr>
+            <tr><td>River Water Temp</td><td>77–82°F</td></tr>
+          </table>
+        </div>
+        <div class="info-box">
+          <p>During the wet season, daily thunderstorms deliver intense rainfall. The forest canopy intercepts most rain, creating a layered micro-climate. Rivers such as the Amazon swell dramatically, flooding vast areas of forest (várzea). High humidity keeps temperatures relatively stable despite intense solar radiation.</p>
+        </div>
+      </div>
+
+      <h3 class="sec-heading">🌧️ Winter — Dry Season (Jun–Nov)</h3>
+      <!-- ✏️ EDIT: Change the temperature, rainfall, humidity values below -->
+      <div class="two-col">
+        <div class="info-box">
+          <table class="clim-table">
+            <tr><th>Measurement</th><th>Value</th></tr>
+            <tr><td>Temperature Range</td><td>68–82°F (20–28°C)</td></tr>
+            <tr><td>Monthly Rainfall</td><td>~2–4 inches</td></tr>
+            <tr><td>Humidity</td><td>60–70%</td></tr>
+            <tr><td>Sunlight Hours / Day</td><td>~11.5 hours</td></tr>
+            <tr><td>River Water Temp</td><td>72–77°F</td></tr>
+          </table>
+        </div>
+        <div class="info-box">
+          <p>Even the "dry" season still receives more rainfall than most other biomes receive all year. Temperatures drop slightly, and river levels fall, exposing riverbanks that become important habitats. The drier air allows more sunlight to penetrate the canopy, boosting understory photosynthesis.</p>
+        </div>
+      </div>
+
+      <h3 class="sec-heading">📊 Climatograph — Amazon Basin (Monthly)</h3>
+      <!-- ✏️ EDIT: Modify rain[] and temps[] arrays in the script below to change bar values -->
+      <div class="info-box">
+        <div class="climo-legend">
+          <span><div class="dot" style="background:var(--sky)"></div> Rainfall (inches)</span>
+          <span><div class="dot" style="background:var(--gold)"></div> Avg Temp (°F)</span>
+        </div>
+        <div id="climo"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══ RELATIONSHIPS ══ -->
+  <div class="page" id="page-relationships">
+    <div class="page-hero" data-emoji="🔗">
+      <div class="page-label">Section 02</div>
+      <h1 class="page-title">Competition &amp; <span>Relationships</span></h1>
+      <p class="page-desc">Two examples of resource competition and two examples of symbiotic relationships found in the tropical rainforest.</p>
+    </div>
+    <div class="content">
+
+      <h3 class="sec-heading">⚔️ Resource Competition</h3>
+      <div class="cards">
+        <!-- ✏️ EDIT: Change the competition examples below -->
+        <div class="card">
+          <div class="card-emoji">🌳</div>
+          <h3>Canopy Light Competition</h3>
+          <p>Emergent trees (like the Brazil nut tree) and canopy species compete intensely for sunlight. Fast-growing species race upward, developing broad leaves to capture maximum light. Shade-tolerant understory plants have evolved to survive on as little as 1–2% of surface sunlight. This competition shapes the entire vertical structure of the forest.</p>
+          <span class="tag">Interspecific Competition</span>
+        </div>
+        <div class="card">
+          <div class="card-emoji">🐒</div>
+          <h3>Fruit Competition — Primates vs. Birds</h3>
+          <p>Howler monkeys, spider monkeys, toucans, and parrots all compete for the same fruiting trees — especially fig trees. When figs ripen, multiple species converge simultaneously, competing directly for this limited, high-energy food resource. Group size and timing determine access. This is a classic example of interspecific competition over a shared resource.</p>
+          <span class="tag">Interspecific Competition</span>
+        </div>
+      </div>
+
+      <h3 class="sec-heading">🤝 Symbiotic Relationships</h3>
+      <div class="cards">
+        <!-- ✏️ EDIT: Change the symbiotic relationship examples below -->
+        <div class="card">
+          <div class="card-emoji">🌸</div>
+          <h3>Mutualism — Orchid Bees &amp; Orchids</h3>
+          <p>Male orchid bees collect fragrant compounds from specific orchid flowers to attract mates. In doing so they inadvertently transfer pollen between flowers. Both species benefit: the bee gains chemical attractants and the orchid achieves pollination. This is a highly co-evolved, specialized mutualistic partnership unique to tropical rainforests.</p>
+          <span class="tag gold">Mutualism</span>
+        </div>
+        <div class="card">
+          <div class="card-emoji">🌿</div>
+          <h3>Parasitism — Strangler Fig &amp; Host Tree</h3>
+          <p>The strangler fig germinates high in the canopy after a bird deposits a seed on a branch. It sends roots downward, wrapping around the host tree. Over decades, the fig's roots encase the trunk completely, competing for light, water, and nutrients. The host tree eventually dies. The fig benefits; the host is harmed — classic parasitism.</p>
+          <span class="tag red">Parasitism</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══ SPECIES ══ -->
+  <div class="page" id="page-species">
+    <div class="page-hero" data-emoji="🐆">
+      <div class="page-label">Section 03</div>
+      <h1 class="page-title">Endangered &amp; <span>Keystone Species</span></h1>
+      <p class="page-desc">One endangered species and one keystone species found within the tropical rainforest biome, with ecological impact analysis.</p>
+    </div>
+    <div class="content">
+
+      <!-- ✏️ EDIT: Change the endangered species name, description, and impact below -->
+      <div class="danger-box">
+        <h3>⚠️ Endangered Species — Splendid Poison Dart Frog (<em>Oophaga speciosa</em>)</h3>
+        <p>
+          The Splendid Poison Dart Frog is critically endangered, with populations declining over <strong>80% in the last decade</strong>. Found in the rainforests of Panama, it is threatened by two primary causes:
+        </p>
+        <ul>
+          <li><strong>Habitat destruction</strong> — deforestation for cattle ranching and agriculture eliminates the moist leaf-litter floor these frogs depend on.</li>
+          <li><strong>Illegal pet trade</strong> — their brilliant colors make them highly sought after, despite legal protection.</li>
+        </ul>
+        <p style="margin-top:0.8rem"><strong>Impact of losing this species:</strong> Poison dart frogs are important insect population controllers, consuming mites and ants in large numbers. Without them, insect populations spike, disrupting decomposition rates and plant health. They are also a food source for predatory snakes. Additionally, the alkaloids in their skin are being studied as a source for non-addictive painkillers — their extinction would eliminate potentially lifesaving medical research.</p>
+      </div>
+
+      <!-- ✏️ EDIT: Change the keystone species name, description, and explanation below -->
+      <div class="highlight">
+        <h3>🌟 Keystone Species — Jaguar (<em>Panthera onca</em>)</h3>
+        <p>
+          The jaguar is the apex predator of the tropical rainforest and a true keystone species. It regulates the populations of large herbivores including deer, capybara, and peccaries. Without jaguars, these herbivore populations would explode, leading to overgrazing that degrades forest structure and eliminates understory plant diversity.
+        </p>
+        <p style="margin-top:0.7rem">
+          Jaguars also control mid-level predators (mesopredator release), preventing them from over-hunting smaller animals. As an <strong>umbrella species</strong>, protecting jaguar habitat means protecting enormous tracts of rainforest that shelter thousands of co-existing species. One jaguar's territory can span hundreds of square miles of intact forest.
+        </p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══ LIMITING FACTORS ══ -->
+  <div class="page" id="page-limiting">
+    <div class="page-hero" data-emoji="📉">
+      <div class="page-label">Section 04</div>
+      <h1 class="page-title">Limiting <span>Factors</span></h1>
+      <p class="page-desc">One density-dependent and one density-independent limiting factor that affect populations within the tropical rainforest.</p>
+    </div>
+    <div class="content">
+      <div class="two-col">
+        <!-- ✏️ EDIT: Change the density-dependent limiting factor below -->
+        <div class="card">
+          <div class="card-emoji">🦟</div>
+          <h3>Density-Dependent — Disease &amp; Parasitism</h3>
+          <p>
+            As the population density of howler monkeys increases, parasites (botflies, intestinal worms) and infectious diseases spread more easily through close contact between individuals. Crowded troops experience higher parasite loads, increasing mortality rates and reducing reproduction — naturally slowing further population growth.
+          </p>
+          <p style="margin-top:0.7rem;font-size:0.85rem;color:var(--muted)">
+            This factor is <em>density-dependent</em> because its effect intensifies <strong>as population size grows</strong>. The larger the group, the faster disease moves through it.
+          </p>
+          <span class="tag">Density-Dependent</span>
+        </div>
+
+        <!-- ✏️ EDIT: Change the density-independent limiting factor below -->
+        <div class="card">
+          <div class="card-emoji">🌪️</div>
+          <h3>Density-Independent — Flooding &amp; Hurricanes</h3>
+          <p>
+            Catastrophic flooding from seasonal monsoons or hurricanes devastates animal and plant communities regardless of population size. A flood that destroys poison dart frog nesting sites kills the same proportion of eggs whether there are 100 or 10,000 frogs present. Population density has no effect on the severity of the event's impact.
+          </p>
+          <p style="margin-top:0.7rem;font-size:0.85rem;color:var(--muted)">
+            This factor is <em>density-independent</em> because it affects populations equally no matter how large or small they are.
+          </p>
+          <span class="tag">Density-Independent</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ ADAPTATIONS ══ -->
+  <div class="page" id="page-adaptations">
+    <div class="page-hero" data-emoji="🦋">
+      <div class="page-label">Section 05</div>
+      <h1 class="page-title">Animal &amp; Plant <span>Adaptations</span></h1>
+      <p class="page-desc">Three animals and three plants, each with a specific adaptation for survival in the tropical rainforest.</p>
+    </div>
+    <div class="content">
+
+      <h3 class="sec-heading">🐾 Animals</h3>
+      <!-- ✏️ EDIT: Change the animal names and their adaptations below -->
+      <div class="cards">
+        <div class="card">
+          <div class="card-emoji">🐸</div>
+          <h3>Poison Dart Frog</h3>
+          <p><strong>Adaptation — Aposematic Coloration:</strong> Brilliant red, blue, and yellow skin advertises the presence of toxic alkaloids stored in the frog's skin glands. Predators that attempt to eat one learn quickly to avoid all brightly colored frogs — protecting the entire species without requiring any physical defense. This warning coloration is one of the most effective survival strategies in the animal kingdom.</p>
+        </div>
+        <div class="card">
+          <div class="card-emoji">🦅</div>
+          <h3>Harpy Eagle</h3>
+          <p><strong>Adaptation — Facial Disc &amp; Short Broad Wings:</strong> The harpy eagle has a concave facial disc that focuses sound toward its ears, allowing it to detect prey movement in the dense, noisy forest below. Its short, broad wings and long tail allow sharp maneuvering at high speed through the canopy — critical for catching monkeys and sloths that shelter in thick branches.</p>
+        </div>
+        <div class="card">
+          <div class="card-emoji">🐆</div>
+          <h3>Jaguar</h3>
+          <p><strong>Adaptation — Rosette Camouflage:</strong> The jaguar's spotted coat with irregular rosette patterns mimics the dappled light filtering through the forest canopy. This makes the jaguar nearly invisible as it stalks prey through undergrowth. Its exceptionally powerful jaw — the strongest of any big cat relative to body size — allows it to pierce turtle shells and caiman skulls, expanding its prey range dramatically.</p>
+        </div>
+      </div>
+
+      <h3 class="sec-heading">🌱 Plants</h3>
+      <!-- ✏️ EDIT: Change the plant names and their adaptations below -->
+      <div class="cards">
+        <div class="card">
+          <div class="card-emoji">🍃</div>
+          <h3>Rubber Tree (<em>Hevea brasiliensis</em>)</h3>
+          <p><strong>Adaptation — Drip Tips:</strong> Rubber tree leaves end in a long, narrow pointed extension called a "drip tip." This channels excess rainwater off the leaf surface rapidly, preventing pooling. Pooled water blocks sunlight, encourages fungal growth, and clogs stomata needed for gas exchange. In a rainforest receiving 200+ inches per year, this adaptation is essential for photosynthetic efficiency.</p>
+        </div>
+        <div class="card">
+          <div class="card-emoji">🌺</div>
+          <h3>Bromeliad</h3>
+          <p><strong>Adaptation — Tank Epiphyte Structure:</strong> Bromeliads grow attached to tree branches high above the nutrient-poor forest floor. Their overlapping leaves form a central "tank" reservoir that collects rainwater, dead insects, and organic debris — creating a self-contained nutrient source and water supply. This epiphytic lifestyle grants access to light without needing to compete for scarce soil nutrients below.</p>
+        </div>
+        <div class="card">
+          <div class="card-emoji">🌳</div>
+          <h3>Kapok Tree (<em>Ceiba pentandra</em>)</h3>
+          <p><strong>Adaptation — Buttress Roots:</strong> Kapok trees grow massive, triangular buttress roots that radiate outward up to 30 feet from the trunk along the soil surface. These provide structural support in shallow, waterlogged rainforest soils — enabling the tree to reach heights of 200 feet. The large root surface area also dramatically increases nutrient absorption from thin topsoil.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══ FOOD WEB ══ -->
+  <div class="page" id="page-foodweb">
+    <div class="page-hero" data-emoji="🕸️">
+      <div class="page-label">Section 06</div>
+      <h1 class="page-title">Student-Constructed <span>Food Web</span></h1>
+      <p class="page-desc">A food web with 10 organisms from the tropical rainforest. Arrows show the direction of energy flow (from prey → predator).</p>
+    </div>
+    <div class="content">
+
+      <div class="info-box" style="margin-bottom:1rem">
+        <p>This food web includes <strong>10 organisms</strong> across four trophic levels: producers (plants), primary consumers (herbivores), secondary consumers (carnivores/omnivores), and an apex predator. A decomposer (fungi) is also included to show the complete cycle.</p>
+      </div>
+
+      <!-- ✏️ EDIT: You can redraw this SVG or replace it with your own hand-drawn image -->
+      <div class="svg-wrap">
+        <svg viewBox="0 0 780 500" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans, sans-serif">
+          <defs>
+            <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L8,3 Z" fill="rgba(110,232,154,0.8)"/>
+            </marker>
+          </defs>
+
+          <!-- APEX -->
+          <g transform="translate(390,55)">
+            <rect x="-65" y="-22" width="130" height="44" rx="10" fill="rgba(224,85,85,0.22)" stroke="rgba(224,85,85,0.7)" stroke-width="1.8"/>
+            <text text-anchor="middle" y="6" fill="#f08080" font-size="12" font-weight="700">🐆 Jaguar (Apex)</text>
+          </g>
+
+          <!-- SECONDARY -->
+          <g transform="translate(180,165)">
+            <rect x="-58" y="-20" width="116" height="40" rx="9" fill="rgba(232,184,75,0.18)" stroke="rgba(232,184,75,0.55)" stroke-width="1.5"/>
+            <text text-anchor="middle" y="5" fill="#e8b84b" font-size="11" font-weight="600">🐍 Boa Constrictor</text>
+          </g>
+          <g transform="translate(390,165)">
+            <rect x="-55" y="-20" width="110" height="40" rx="9" fill="rgba(232,184,75,0.18)" stroke="rgba(232,184,75,0.55)" stroke-width="1.5"/>
+            <text text-anchor="middle" y="5" fill="#e8b84b" font-size="11" font-weight="600">🐸 Poison Dart Frog</text>
+          </g>
+          <g transform="translate(600,165)">
+            <rect x="-50" y="-20" width="100" height="40" rx="9" fill="rgba(232,184,75,0.18)" stroke="rgba(232,184,75,0.55)" stroke-width="1.5"/>
+            <text text-anchor="middle" y="5" fill="#e8b84b" font-size="11" font-weight="600">🦅 Harpy Eagle</text>
+          </g>
+
+          <!-- PRIMARY -->
+          <g transform="translate(130,290)">
+            <rect x="-55" y="-20" width="110" height="40" rx="9" fill="rgba(91,200,245,0.15)" stroke="rgba(91,200,245,0.5)" stroke-width="1.5"/>
+            <text text-anchor="middle" y="5" fill="#90d8f5" font-size="11" font-weight="600">🦋 Morpho Butterfly</text>
+          </g>
+          <g transform="translate(340,290)">
+            <rect x="-58" y="-20" width="116" height="40" rx="9" fill="rgba(91,200,245,0.15)" stroke="rgba(91,200,245,0.5)" stroke-width="1.5"/>
+            <text text-anchor="middle" y="5" fill="#90d8f5" font-size="11" font-weight="600">🐒 Howler Monkey</text>
+          </g>
+          <g transform="translate(570,290)">
+            <rect x="-45" y="-20" width="90" height="40" rx="9" fill="rgba(91,200,245,0.15)" stroke="rgba(91,200,245,0.5)" stroke-width="1.5"/>
+            <text text-anchor="middle" y="5" fill="#90d8f5" font-size="11" font-weight="600">🦜 Parrot</text>
+          </g>
+
+          <!-- PRODUCERS -->
+          <g transform="translate(100,415)">
+            <rect x="-46" y="-18" width="92" height="36" rx="8" fill="rgba(61,186,106,0.25)" stroke="rgba(61,186,106,0.6)" stroke-width="1.5"/>
+            <text text-anchor="middle" y="5" fill="#6ee89a" font-size="11" font-weight="600">🌿 Ferns</text>
+          </g>
+          <g transform="translate(290,415)">
+            <rect x="-54" y="-18" width="108" height="36" rx="8" fill="rgba(61,186,106,0.25)" stroke="rgba(61,186,106,0.6)" stroke-width="1.5"/>
+            <text text-anchor="middle" y="5" fill="#6ee89a" font-size="11" font-weight="600">🌳 Kapok Tree</text>
+          </g>
+          <g transform="translate(480,415)">
+            <rect x="-54" y="-18" width="108" height="36" rx="8" fill="rgba(61,186,106,0.25)" stroke="rgba(61,186,106,0.6)" stroke-width="1.5"/>
+            <text text-anchor="middle" y="5" fill="#6ee89a" font-size="11" font-weight="600">🍌 Banana Plant</text>
+          </g>
+          <g transform="translate(670,415)">
+            <rect x="-50" y="-18" width="100" height="36" rx="8" fill="rgba(61,186,106,0.25)" stroke="rgba(61,186,106,0.6)" stroke-width="1.5"/>
+            <text text-anchor="middle" y="5" fill="#6ee89a" font-size="11" font-weight="600">🌺 Bromeliad</text>
+          </g>
+
+          <!-- Producers → Primary (energy up) -->
+          <line x1="100" y1="397" x2="118" y2="310" stroke="rgba(110,232,154,0.45)" stroke-width="1.5" marker-end="url(#arr)"/>
+          <line x1="290" y1="397" x2="320" y2="310" stroke="rgba(110,232,154,0.45)" stroke-width="1.5" marker-end="url(#arr)"/>
+          <line x1="480" y1="397" x2="370" y2="310" stroke="rgba(110,232,154,0.45)" stroke-width="1.5" marker-end="url(#arr)"/>
+          <line x1="670" y1="397" x2="580" y2="310" stroke="rgba(110,232,154,0.45)" stroke-width="1.5" marker-end="url(#arr)"/>
+          <line x1="480" y1="397" x2="565" y2="310" stroke="rgba(110,232,154,0.45)" stroke-width="1.5" marker-end="url(#arr)"/>
+
+          <!-- Primary → Secondary -->
+          <line x1="145" y1="270" x2="168" y2="185" stroke="rgba(91,200,245,0.45)" stroke-width="1.5" marker-end="url(#arr)"/>
+          <line x1="340" y1="270" x2="270" y2="185" stroke="rgba(91,200,245,0.45)" stroke-width="1.5" marker-end="url(#arr)"/>
+          <line x1="360" y1="270" x2="375" y2="185" stroke="rgba(91,200,245,0.45)" stroke-width="1.5" marker-end="url(#arr)"/>
+          <line x1="560" y1="270" x2="430" y2="185" stroke="rgba(91,200,245,0.45)" stroke-width="1.5" marker-end="url(#arr)"/>
+          <line x1="580" y1="270" x2="588" y2="185" stroke="rgba(91,200,245,0.45)" stroke-width="1.5" marker-end="url(#arr)"/>
+
+          <!-- Secondary → Apex -->
+          <line x1="230" y1="147" x2="330" y2="77" stroke="rgba(232,184,75,0.45)" stroke-width="1.5" marker-end="url(#arr)"/>
+          <line x1="405" y1="145" x2="400" y2="77" stroke="rgba(232,184,75,0.45)" stroke-width="1.5" marker-end="url(#arr)"/>
+          <line x1="570" y1="147" x2="455" y2="77" stroke="rgba(232,184,75,0.45)" stroke-width="1.5" marker-end="url(#arr)"/>
+
+          <!-- Legend -->
+          <text x="20" y="480" fill="rgba(242,237,228,0.35)" font-size="9">→ Arrows show direction of energy flow (prey to predator)</text>
+          <text x="20" y="460" fill="rgba(91,200,245,0.6)" font-size="9">■ Blue = Primary Consumers</text>
+          <text x="160" y="460" fill="rgba(232,184,75,0.7)" font-size="9">■ Gold = Secondary Consumers</text>
+          <text x="330" y="460" fill="rgba(224,85,85,0.8)" font-size="9">■ Red = Apex Predator</text>
+          <text x="460" y="460" fill="rgba(61,186,106,0.8)" font-size="9">■ Green = Producers</text>
+        </svg>
+      </div>
+
+      <div class="info-box" style="margin-top:1rem">
+        <p><strong>Organisms in this food web (10 total):</strong> Ferns, Kapok Tree, Banana Plant, Bromeliad (4 producers) → Morpho Butterfly, Howler Monkey, Parrot (3 primary consumers) → Boa Constrictor, Poison Dart Frog, Harpy Eagle (3 secondary consumers) → Jaguar (apex predator).</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══ ENERGY PYRAMID ══ -->
+  <div class="page" id="page-pyramid">
+    <div class="page-hero" data-emoji="🔺">
+      <div class="page-label">Section 07</div>
+      <h1 class="page-title">Energy <span>Pyramid</span></h1>
+      <p class="page-desc">A student-constructed energy pyramid showing specific organisms and the amount of energy at each trophic level (10% Rule).</p>
+    </div>
+    <div class="content">
+
+      <!-- ✏️ EDIT: Change the organisms and energy values in each pyramid level below -->
+      <div class="pyr-wrap">
+        <div class="pyr-level" style="width:18%;background:rgba(224,85,85,0.3);border:1px solid rgba(224,85,85,0.6)">
+          🐆 Jaguar<br><small style="color:var(--muted)">~100 kcal</small>
+        </div>
+        <div class="pyr-level" style="width:36%;background:rgba(232,184,75,0.22);border:1px solid rgba(232,184,75,0.5)">
+          🐍 Boa Constrictor &nbsp;|&nbsp; 🦅 Harpy Eagle<br><small style="color:var(--muted)">~1,000 kcal</small>
+        </div>
+        <div class="pyr-level" style="width:56%;background:rgba(91,200,245,0.15);border:1px solid rgba(91,200,245,0.4)">
+          🐒 Howler Monkey &nbsp;|&nbsp; 🦜 Parrot &nbsp;|&nbsp; 🦋 Morpho Butterfly<br><small style="color:var(--muted)">~10,000 kcal</small>
+        </div>
+        <div class="pyr-level" style="width:76%;background:rgba(61,186,106,0.22);border:1px solid rgba(61,186,106,0.5)">
+          🌳 Kapok Tree &nbsp;|&nbsp; 🍌 Banana Plant &nbsp;|&nbsp; 🌿 Ferns &nbsp;|&nbsp; 🌺 Bromeliad<br><small style="color:var(--muted)">~100,000 kcal</small>
+        </div>
+        <p class="pyr-note">⚡ <strong>10% Rule:</strong> Only ~10% of energy transfers to the next trophic level — the other 90% is lost as heat through cellular respiration.</p>
+      </div>
+
+      <div class="two-col" style="margin-top:1.2rem">
+        <div class="info-box">
+          <h3 style="font-family:var(--font-display);color:var(--gold);margin-bottom:0.5rem">Energy Loss Breakdown</h3>
+          <table class="clim-table">
+            <tr><th>Level</th><th>Energy</th><th>Lost to Heat</th></tr>
+            <tr><td>Producers</td><td>100,000 kcal</td><td>—</td></tr>
+            <tr><td>Primary Consumers</td><td>10,000 kcal</td><td>90,000 kcal (90%)</td></tr>
+            <tr><td>Secondary Consumers</td><td>1,000 kcal</td><td>9,000 kcal (90%)</td></tr>
+            <tr><td>Apex Predator</td><td>100 kcal</td><td>900 kcal (90%)</td></tr>
+          </table>
+        </div>
+        <div class="info-box">
+          <p>Energy is lost between trophic levels because organisms use energy for their own <strong>cellular respiration</strong>, movement, heat regulation, and other metabolic processes. Only the energy stored in body tissue is available to the next level. This is why apex predators like jaguars need enormous territories — they are at the top of an extremely energy-inefficient chain.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══ CYCLES ══ -->
+  <div class="page" id="page-cycles">
+    <div class="page-hero" data-emoji="♻️">
+      <div class="page-label">Section 08</div>
+      <h1 class="page-title">Cycles of <span>Matter</span></h1>
+      <p class="page-desc">The water cycle and nitrogen cycle as they operate within the tropical rainforest biome.</p>
+    </div>
+    <div class="content">
+
+      <h3 class="sec-heading">💧 Water Cycle</h3>
+      <!-- ✏️ EDIT: Edit the water cycle description below -->
+      <div class="info-box">
+        <p>The tropical rainforest drives an extraordinarily intense water cycle. Billions of trees release water vapor through <strong>transpiration</strong>, contributing so much moisture to the atmosphere that the Amazon creates its own "flying rivers" — aerial rivers of water vapor that travel thousands of miles, delivering rainfall far beyond the forest itself. This moisture condenses into heavy daily rainfall (~200 inches/year), which percolates through the soil, replenishes the water table, and flows into the vast river system. The forest acts as a massive water pump — regulating regional and even global climate patterns.</p>
+      </div>
+      <!-- ✏️ REPLACE: You can replace this SVG with your own hand-drawn cycle diagram image -->
+      <div class="cycle-wrap">
+        <svg viewBox="0 0 720 290" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans,sans-serif" font-size="12">
+          <defs>
+            <marker id="wa" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L8,3 Z" fill="#5bc8f5"/>
+            </marker>
+          </defs>
+          <ellipse cx="360" cy="45" rx="90" ry="28" fill="rgba(91,200,245,0.15)" stroke="rgba(91,200,245,0.55)" stroke-width="1.5"/>
+          <text x="360" y="50" text-anchor="middle" fill="#90d8f5">☁️ Clouds / Condensation</text>
+          <ellipse cx="100" cy="195" rx="78" ry="27" fill="rgba(61,186,106,0.18)" stroke="rgba(61,186,106,0.5)" stroke-width="1.5"/>
+          <text x="100" y="200" text-anchor="middle" fill="#6ee89a">🌳 Transpiration</text>
+          <ellipse cx="360" cy="240" rx="78" ry="27" fill="rgba(61,186,106,0.18)" stroke="rgba(61,186,106,0.5)" stroke-width="1.5"/>
+          <text x="360" y="245" text-anchor="middle" fill="#6ee89a">🌧️ Precipitation</text>
+          <ellipse cx="620" cy="195" rx="78" ry="27" fill="rgba(91,200,245,0.15)" stroke="rgba(91,200,245,0.5)" stroke-width="1.5"/>
+          <text x="620" y="190" text-anchor="middle" fill="#90d8f5">🏞️ Runoff /</text>
+          <text x="620" y="206" text-anchor="middle" fill="#90d8f5">River Flow</text>
+          <path d="M178,180 Q270,95 270,73" fill="none" stroke="#5bc8f5" stroke-width="1.8" marker-end="url(#wa)"/>
+          <text x="185" y="120" fill="rgba(242,237,228,0.45)" font-size="10">evapotranspiration</text>
+          <path d="M450,60 Q540,80 545,168" fill="none" stroke="#5bc8f5" stroke-width="1.8" marker-end="url(#wa)"/>
+          <text x="525" y="108" fill="rgba(242,237,228,0.45)" font-size="10">rainfall</text>
+          <path d="M540,212 Q455,248 440,240" fill="none" stroke="#5bc8f5" stroke-width="1.8" marker-end="url(#wa)"/>
+          <text x="472" y="258" fill="rgba(242,237,228,0.45)" font-size="10">infiltration</text>
+          <path d="M285,245 Q190,248 175,222" fill="none" stroke="#5bc8f5" stroke-width="1.8" marker-end="url(#wa)"/>
+          <text x="200" y="270" fill="rgba(242,237,228,0.45)" font-size="10">root uptake</text>
+        </svg>
+      </div>
+
+      <h3 class="sec-heading" style="margin-top:2.5rem">🔬 Nitrogen Cycle</h3>
+      <!-- ✏️ EDIT: Edit the nitrogen cycle description below -->
+      <div class="info-box">
+        <p>Despite the rainforest's lush appearance, its soils are surprisingly <strong>nutrient-poor</strong>. The nitrogen cycle in the rainforest is exceptionally rapid and tight. Decomposers (bacteria and fungi) break down leaf litter almost instantly on the forest floor, releasing nitrogen that shallow plant roots absorb before it can leach away in heavy rainfall. <strong>Nitrogen-fixing bacteria</strong> in the roots of legume plants (found throughout the understory) convert atmospheric N₂ into bioavailable ammonia (NH₃), supplementing the cycle. This near-instant nutrient recycling is what allows the rainforest to maintain massive biomass on thin, leached tropical soils.</p>
+      </div>
+      <!-- ✏️ REPLACE: You can replace this SVG with your own hand-drawn cycle diagram image -->
+      <div class="cycle-wrap">
+        <svg viewBox="0 0 720 270" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="DM Sans,sans-serif" font-size="11">
+          <defs>
+            <marker id="na" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L8,3 Z" fill="#c8e6d4"/>
+            </marker>
+          </defs>
+          <ellipse cx="360" cy="38" rx="90" ry="26" fill="rgba(200,230,212,0.1)" stroke="rgba(200,230,212,0.45)" stroke-width="1.5"/>
+          <text x="360" y="43" text-anchor="middle" fill="#c8e6d4">🌬️ Atmospheric N₂</text>
+          <ellipse cx="100" cy="160" rx="80" ry="27" fill="rgba(61,186,106,0.18)" stroke="rgba(61,186,106,0.5)" stroke-width="1.5"/>
+          <text x="100" y="154" text-anchor="middle" fill="#6ee89a">🦠 N-Fixing</text>
+          <text x="100" y="170" text-anchor="middle" fill="#6ee89a">Bacteria</text>
+          <ellipse cx="360" cy="225" rx="78" ry="27" fill="rgba(122,79,45,0.22)" stroke="rgba(150,100,60,0.5)" stroke-width="1.5"/>
+          <text x="360" y="219" text-anchor="middle" fill="#c49a6c">🍄 Decomposers</text>
+          <text x="360" y="235" text-anchor="middle" fill="#c49a6c">(Bacteria / Fungi)</text>
+          <ellipse cx="620" cy="160" rx="80" ry="27" fill="rgba(61,186,106,0.18)" stroke="rgba(61,186,106,0.5)" stroke-width="1.5"/>
+          <text x="620" y="154" text-anchor="middle" fill="#6ee89a">🌳 Plants absorb</text>
+          <text x="620" y="170" text-anchor="middle" fill="#6ee89a">NH₄⁺ / NO₃⁻</text>
+          <path d="M178,146 Q265,80 270,64" fill="none" stroke="#c8e6d4" stroke-width="1.6" marker-end="url(#na)"/>
+          <text x="186" y="103" fill="rgba(242,237,228,0.4)" font-size="9">N-fixation</text>
+          <path d="M135,185 Q230,215 282,220" fill="none" stroke="#c8e6d4" stroke-width="1.6" marker-end="url(#na)"/>
+          <text x="175" y="218" fill="rgba(242,237,228,0.4)" font-size="9">ammonification</text>
+          <path d="M438,222 Q530,205 540,185" fill="none" stroke="#c8e6d4" stroke-width="1.6" marker-end="url(#na)"/>
+          <text x="458" y="213" fill="rgba(242,237,228,0.4)" font-size="9">nitrification</text>
+          <path d="M600,133 Q520,58 450,46" fill="none" stroke="#c8e6d4" stroke-width="1.6" marker-end="url(#na)"/>
+          <text x="535" y="78" fill="rgba(242,237,228,0.4)" font-size="9">denitrification</text>
+        </svg>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══ HUMAN IMPACT ══ -->
+  <div class="page" id="page-impact">
+    <div class="page-hero" data-emoji="⚠️">
+      <div class="page-label">Section 09</div>
+      <h1 class="page-title">Human <span>Impact</span></h1>
+      <p class="page-desc">The major human impact on the tropical rainforest biome: deforestation and its cascading ecological consequences.</p>
+    </div>
+    <div class="content">
+
+      <!-- ✏️ EDIT: Change the human impact topic and details below -->
+      <div class="danger-box">
+        <h3>🌲 Deforestation of the Amazon Rainforest</h3>
+        <p>Deforestation is the single greatest human-caused threat to the tropical rainforest. Brazil's Amazon has lost over <strong>17% of its original forest cover</strong> — an area larger than France. The primary drivers include:</p>
+        <ul>
+          <li><strong>Cattle ranching</strong> — responsible for approximately 80% of Amazon deforestation. Forest is cleared and burned for pastureland.</li>
+          <li><strong>Soy farming</strong> — massive soy plantations supply global demand for animal feed.</li>
+          <li><strong>Illegal logging</strong> — high-value hardwoods such as mahogany are extracted illegally.</li>
+          <li><strong>Infrastructure</strong> — roads, dams, and mines fragment and destroy intact forest.</li>
+        </ul>
+      </div>
+
+      <h3 class="sec-heading">Cascading Consequences</h3>
+      <div class="cards">
+        <div class="card">
+          <div class="card-emoji">🦜</div>
+          <h3>Biodiversity Loss</h3>
+          <p>The rainforest holds an estimated 50% of all Earth's species in just ~6% of land area. Habitat destruction pushes thousands of species toward extinction every year — many before they have even been scientifically described. Once a species is gone, that genetic information is lost forever.</p>
+        </div>
+        <div class="card">
+          <div class="card-emoji">🌡️</div>
+          <h3>Climate Change</h3>
+          <p>Rainforests store an estimated 150–200 billion tons of carbon. When trees are burned or cut, this carbon releases as CO₂, accelerating global warming. The Amazon is now a net carbon <em>emitter</em> in some regions due to deforestation — a dangerous tipping point for global climate stability.</p>
+        </div>
+        <div class="card">
+          <div class="card-emoji">💧</div>
+          <h3>Water Cycle Collapse</h3>
+          <p>Fewer trees means less transpiration, which means less rainfall recycled back into the atmosphere. Scientists warn that continued deforestation could push the Amazon past a "tipping point" after which the forest can no longer sustain its own rainfall — converting it permanently to savanna.</p>
+        </div>
+        <div class="card">
+          <div class="card-emoji">🏕️</div>
+          <h3>Indigenous Displacement</h3>
+          <p>Over 400 indigenous groups live in the Amazon, many with little outside contact. Deforestation destroys the ecosystems on which they depend for food, medicine, and cultural identity. Land grabs frequently violate indigenous rights and result in violence and displacement.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══ SOURCES ══ -->
+  <div class="page" id="page-sources">
+    <div class="page-hero" data-emoji="📚">
+      <div class="page-label">Section 10</div>
+      <h1 class="page-title">Sources &amp; <span>References</span></h1>
+      <p class="page-desc">Five specific scientific and educational sources used to research this project.</p>
+    </div>
+    <div class="content">
+
+      <!-- ✏️ EDIT: Replace these with your actual sources -->
+      <div class="source-list">
+        <div class="source-item">
+          <div class="source-num">1</div>
+          <div>
+            <strong>WWF — World Wildlife Fund</strong><br>
+            "Tropical Rainforest Biome." World Wildlife Fund, worldwildlife.org/biomes/tropical-rainforest. Accessed 2026.
+          </div>
+        </div>
+        <div class="source-item">
+          <div class="source-num">2</div>
+          <div>
+            <strong>National Geographic Society</strong><br>
+            "Tropical Rainforest." National Geographic, nationalgeographic.org/encyclopedia/tropical-rainforest. Accessed 2026.
+          </div>
+        </div>
+        <div class="source-item">
+          <div class="source-num">3</div>
+          <div>
+            <strong>IUCN Red List of Threatened Species</strong><br>
+            "<em>Oophaga speciosa</em> — Splendid Poison Frog." IUCN Red List, iucnredlist.org. Accessed 2026.
+          </div>
+        </div>
+        <div class="source-item">
+          <div class="source-num">4</div>
+          <div>
+            <strong>Smithsonian Tropical Research Institute</strong><br>
+            "Amazon Ecology, Nutrient Cycling, and Forest Structure." STRI, stri.si.edu. Accessed 2026.
+          </div>
+        </div>
+        <div class="source-item">
+          <div class="source-num">5</div>
+          <div>
+            <strong>Butler, Rhett A. (2023)</strong><br>
+            "Deforestation in the Amazon." Mongabay, mongabay.com/amazon/deforestation. Accessed 2026.
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+
+<!-- ============================================================
+     JAVASCRIPT
+     ============================================================ -->
+<script>
+  // ── Page switching
+  function showPage(id, navEl) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('page-' + id).classList.add('active');
+    if (navEl) navEl.classList.add('active');
+    window.scrollTo(0, 0);
+    if (window.innerWidth <= 720) document.getElementById('sidebar').classList.remove('open');
+  }
+
+  // ── Mobile sidebar toggle
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+  }
+
+  // ── Build climatograph
+  // ✏️ EDIT: Change rain[] (inches) and temps[] (°F) to update the bars
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const rain   = [12, 11, 13, 11, 9, 5, 3, 2, 4, 7, 10, 12];
+  const temps  = [80, 80, 80, 80, 79, 78, 78, 79, 80, 80, 80, 80];
+  const maxR = Math.max(...rain);
+  const minT = 70, maxT = Math.max(...temps);
+  const el = document.getElementById('climo');
+  if (el) {
+    months.forEach((m, i) => {
+      const row = document.createElement('div');
+      row.className = 'climo-row';
+      row.innerHTML = `
+        <span class="climo-label">${m}</span>
+        <div class="bar-wrap"><div class="bar bar-rain" style="width:${(rain[i]/maxR)*100}%"></div></div>
+        <span class="climo-val">${rain[i]}"</span>
+        <div class="bar-wrap"><div class="bar bar-temp" style="width:${((temps[i]-minT)/(maxT-minT+1))*100}%"></div></div>
+        <span class="climo-val">${temps[i]}°F</span>`;
+      el.appendChild(row);
+    });
+  }
+</script>
+</body>
+</html>
